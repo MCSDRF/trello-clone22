@@ -26,7 +26,7 @@ export function BoardPage() {
 
   if (!board) return <div>Доска не найдена</div>;
 
-  const boardCardIds = board.columns.flatMap((col: any) => col.cardIds);
+  const boardCardIds = board.columns?.flatMap((col: any) => col.cardIds) || [];
   const boardCards = allCards.filter((c: any) => boardCardIds.includes(c.id));
   const filteredCards = useFilters(boardCards, search, statusFilter, priorityFilter, sortBy);
 
@@ -137,7 +137,16 @@ export function BoardPage() {
               status: 'todo',
               id: Date.now().toString()
             };
+            
+            console.log('📝 Создаём карточку:', newCard);
             dispatch(addCard(newCard));
+            
+            if (!board.columns || board.columns.length === 0) {
+              console.error('❌ Нет колонок!');
+              setIsModalOpen(false);
+              return;
+            }
+            
             const firstCol = board.columns[0];
             const updatedCol = { 
               ...firstCol, 
@@ -147,6 +156,7 @@ export function BoardPage() {
               col.id === updatedCol.id ? updatedCol : col
             );
             dispatch(updateBoard({ ...board, columns: newColumns }));
+            
             setIsModalOpen(false);
           }}
           defaultValues={{ priority: 'medium', dueDate: new Date().toISOString().slice(0, 10) }}
